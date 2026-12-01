@@ -3,16 +3,8 @@ using System.Collections.Generic;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Seeded maze generation. Uses System.Random (not UnityEngine.Random) so a seed always produces the same
-    /// maze and the code can be tested outside Unity.
-    /// </summary>
     public static class MazeGenerator
     {
-        /// <summary>
-        /// Carves a perfect maze with an iterative recursive backtracker, then optionally opens some dead ends
-        /// into loops so the maze flows instead of forcing long retraces.
-        /// </summary>
         public static MazeGrid Generate(int width, int height, int seed, float loopFactor = 0f)
         {
             var rng = new Random(seed);
@@ -75,7 +67,6 @@ namespace MazeCollector
             }
         }
 
-        /// <summary>Breadth-first walking distance from a start cell to every cell. Unreachable cells are -1.</summary>
         public static int[] Distances(MazeGrid grid, int startIndex)
         {
             var dist = new int[grid.CellCount];

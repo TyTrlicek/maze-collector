@@ -1,5 +1,3 @@
-// A glowing hexagonal energy bubble: honeycomb lines on a sphere, a rim glow, a slow scanning band,
-// and a ripple that blooms toward whatever touches it. Drawn from the inside by the player's camera.
 Shader "MazeCollector/ForceField"
 {
     Properties
@@ -61,7 +59,6 @@ Shader "MazeCollector/ForceField"
                 return o;
             }
 
-            // 1 on the lines of a honeycomb, 0 inside the cells.
             float HexLine(float2 p)
             {
                 p += 100.0;
@@ -79,13 +76,11 @@ Shader "MazeCollector/ForceField"
             {
                 float3 d = normalize(input.positionOS);
 
-                // Triplanar honeycomb so it wraps the sphere without a pole.
                 float3 w = pow(abs(d), 4.0);
                 w /= (w.x + w.y + w.z);
                 float s = _HexScale;
                 float lines = w.x * HexLine(d.yz * s) + w.y * HexLine(d.xz * s) + w.z * HexLine(d.xy * s);
 
-                // A soft band that drifts upward.
                 float sweep = pow(saturate(1.0 - abs(frac(d.y * 0.5 + _Time.y * 0.30) - 0.5) * 7.0), 2.0);
 
                 float3 nWS = normalize(TransformObjectToWorldDir(d));

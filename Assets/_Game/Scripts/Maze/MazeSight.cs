@@ -2,7 +2,6 @@ using System;
 
 namespace MazeCollector
 {
-    /// <summary>Corridor line of sight on the grid: two cells see each other if they share a row or column with no wall between.</summary>
     public static class MazeSight
     {
         public static bool CanSee(MazeGrid grid, int from, int to, int maxCells)
@@ -25,10 +24,8 @@ namespace MazeCollector
         }
     }
 
-    /// <summary>Shortest-path steering on the grid.</summary>
     public static class MazeNavigator
     {
-        /// <summary>The neighbouring cell one step closer to the goal, given walking distances to that goal.</summary>
         public static int NextCell(MazeGrid grid, int from, int[] distanceToGoal)
         {
             int x = grid.X(from), y = grid.Y(from);

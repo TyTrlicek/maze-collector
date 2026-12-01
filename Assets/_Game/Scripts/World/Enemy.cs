@@ -13,11 +13,6 @@ namespace MazeCollector
         Finished
     }
 
-    /// <summary>
-    /// A hooded figure that drifts through the maze. It patrols between far-apart cells, chases when it sees or
-    /// hears the player, searches the last place it saw them, then gives up and patrols again. It steers by walking
-    /// distances on the maze grid, so it never cuts through walls. Sprinting outpaces it; stamina does not last.
-    /// </summary>
     public sealed class Enemy : MonoBehaviour
     {
         public static Enemy Current { get; private set; }
@@ -72,10 +67,8 @@ namespace MazeCollector
 
         public EnemyState State { get; private set; } = EnemyState.Dormant;
 
-        /// <summary>0 to 1. How threatening the situation is right now (drives the heartbeat and the vignette).</summary>
         public float Threat { get; private set; }
 
-        /// <summary>Tests and tools can freeze it in place.</summary>
         public bool Frozen { get; set; }
 
         public int Cell => _cell;
@@ -107,8 +100,6 @@ namespace MazeCollector
             transform.position = _pos;
         }
 
-        // ---- Public hooks (also used by tests) ------------------------------------------------------------------
-
         public void Wake()
         {
             _awakeTimer = _wakeDelay;
@@ -123,7 +114,6 @@ namespace MazeCollector
             transform.position = _pos;
         }
 
-        /// <summary>Turns the figure to look at a world position.</summary>
         public void FaceTowards(Vector3 worldPosition)
         {
             var d = worldPosition - _pos;
@@ -136,8 +126,6 @@ namespace MazeCollector
             _lastKnown = CellOf(_player.position);
             State = EnemyState.Chase;
         }
-
-        // ---- Helpers ---------------------------------------------------------------------------------------------
 
         Vector3 CellCenter(int cell) => new Vector3((_grid.X(cell) + 0.5f) * _cellSize, 0f, (_grid.Y(cell) + 0.5f) * _cellSize);
 
@@ -168,7 +156,6 @@ namespace MazeCollector
             var fromHere = MazeGenerator.Distances(_grid, _cell);
             int[] fromPlayer = _player != null ? MazeGenerator.Distances(_grid, CellOf(_player.position)) : null;
 
-            // Wander somewhere reasonably far, and prefer not to wander straight at the player.
             for (int attempt = 0; attempt < 40; attempt++)
             {
                 int c = _rng.Next(_grid.CellCount);
@@ -179,8 +166,6 @@ namespace MazeCollector
             }
             SetGoal(_rng.Next(_grid.CellCount));
         }
-
-        // ---- Update -----------------------------------------------------------------------------------------------
 
         void Update()
         {
@@ -209,7 +194,6 @@ namespace MazeCollector
 
             bool sprinting = _controller != null && _controller.SprintBlend > 0.5f;
 
-            // A raised shield pushes the enemy back a little each time it gets close.
             if (_shield != null && _shield.IsActive && Time.time >= _repelReadyAt &&
                 (State == EnemyState.Chase || State == EnemyState.Patrol || State == EnemyState.Search) &&
                 PlanarDistanceToPlayer() < repelRadius)
@@ -263,7 +247,6 @@ namespace MazeCollector
         float PlanarDistanceToPlayer() =>
             new Vector3(_player.position.x - _pos.x, 0f, _player.position.z - _pos.z).magnitude;
 
-        /// <summary>Backs away along the corridors: to whichever neighbouring cell is farthest from the player.</summary>
         void StartRecoil()
         {
             State = EnemyState.Recoil;
@@ -312,7 +295,6 @@ namespace MazeCollector
 
             if (State == EnemyState.Recoil)
             {
-                // Slide back to the chosen cell centre, then hold until the recoil ends.
                 var back = CellCenter(_nextCell) - _pos;
                 float stepBack = speed * dt;
                 if (back.magnitude > stepBack) _pos += back.normalized * stepBack;
@@ -333,7 +315,6 @@ namespace MazeCollector
                 return;
             }
 
-            // In the same cell as the player while chasing: close in on them directly.
             Vector3 target = (State == EnemyState.Chase && _cell == playerCell)
                 ? new Vector3(_player.position.x, 0f, _player.position.z)
                 : CellCenter(_nextCell);
@@ -354,7 +335,6 @@ namespace MazeCollector
             {
                 _arrivedAtGoal = true;
                 _waitTimer = State == EnemyState.Search ? 2f : 1f + (float)_rng.NextDouble() * 1.5f;
-                // Chasing and reached the player's cell: keep chasing by re-targeting on the next frame.
                 if (State == EnemyState.Chase) _arrivedAtGoal = false;
             }
             else
@@ -366,7 +346,6 @@ namespace MazeCollector
         void CheckCatch()
         {
             if (State == EnemyState.Finished || State == EnemyState.Dormant) return;
-            // A raised shield makes the player untouchable. The enemy keeps chasing and can strike the moment it drops.
             if (_shield != null && _shield.IsActive) return;
             var delta = new Vector3(_player.position.x - _pos.x, 0f, _player.position.z - _pos.z);
             if (delta.magnitude > catchRadius) return;
@@ -387,26 +366,21 @@ namespace MazeCollector
             Threat = Mathf.MoveTowards(Threat, target, dt * 1.5f);
         }
 
-        // ---- Look -------------------------------------------------------------------------------------------------
-
         void BuildVisual()
         {
             var root = new GameObject("Figure").transform;
             root.SetParent(transform, false);
             _visual = root;
 
-            // Robe: a tall, flared cone that narrows to the shoulders.
             AddLathe(root, "Robe", robeMaterial,
                 new[] { 0.58f, 0.55f, 0.46f, 0.36f, 0.32f, 0.35f, 0.27f, 0.15f },
                 new[] { 0.10f, 0.40f, 0.95f, 1.40f, 1.55f, 1.66f, 1.78f, 1.88f }, Vector3.zero, Quaternion.identity);
 
-            // Hood: a pointed, forward-leaning shell.
             AddLathe(root, "Hood", robeMaterial,
                 new[] { 0.0f, 0.27f, 0.34f, 0.34f, 0.29f, 0.20f, 0.09f, 0.0f },
                 new[] { 0.00f, 0.04f, 0.18f, 0.36f, 0.50f, 0.64f, 0.76f, 0.82f },
                 new Vector3(0f, 1.62f, 0f), Quaternion.Euler(9f, 0f, 0f)); // tilts about its base, not the feet
 
-            // The hollow beneath the hood.
             var face = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             face.name = "Face";
             Destroy(face.GetComponent<Collider>());
@@ -416,7 +390,6 @@ namespace MazeCollector
             face.GetComponent<MeshRenderer>().sharedMaterial = faceMaterial;
             face.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Long sleeves.
             for (int side = -1; side <= 1; side += 2)
             {
                 AddLathe(root, side < 0 ? "SleeveL" : "SleeveR", robeMaterial,
@@ -425,7 +398,6 @@ namespace MazeCollector
                     new Vector3(side * 0.40f, 1.50f, 0.04f), Quaternion.Euler(-14f, 0f, side * -9f));
             }
 
-            // Eyes: two cold points of light.
             _eyeHalos = new ParticleSystem[2];
             _eyeHaloRoots = new Transform[2];
             for (int i = 0; i < 2; i++)

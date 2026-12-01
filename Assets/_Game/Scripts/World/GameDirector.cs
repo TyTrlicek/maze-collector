@@ -3,10 +3,6 @@ using UnityEngine.Rendering;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Builds a level from a seed and wires the pieces together: maze geometry, player, collectibles, exit,
-    /// lamps, fireflies, and the camera. Also reacts to game state to move the camera and enable control.
-    /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class GameDirector : MonoBehaviour
     {
@@ -31,7 +27,6 @@ namespace MazeCollector
 
         const string WorldName = "World";
 
-        /// <summary>Lamp colour for each visual zone: amber, ember, rose and lime, matching the wall styles.</summary>
         public static readonly Color[] ZoneLampColors =
         {
             new Color(1.00f, 0.66f, 0.34f),
@@ -78,7 +73,6 @@ namespace MazeCollector
             var world = new GameObject(WorldName).transform;
             world.SetParent(transform, false);
 
-
             Seed = GameManager.PendingSeed ?? config.seed;
             if (Seed == 0) Seed = new System.Random().Next(1, int.MaxValue);
             GameManager.PendingSeed = null;
@@ -88,11 +82,9 @@ namespace MazeCollector
             mazeBuilder.Build(Layout, config);
             var grid = Layout.Grid;
 
-            // Collectibles at the marker spots.
             foreach (var spot in mazeBuilder.CollectibleSpots)
                 Instantiate(collectiblePrefab, spot.position, Quaternion.identity, world);
 
-            // Lamps sit against the wall opposite the cell's first opening, so they never block a corridor.
             for (int i = 0; i < mazeBuilder.LampSpots.Count; i++)
             {
                 int cell = Layout.Lamps[i];
@@ -103,7 +95,6 @@ namespace MazeCollector
                 lampGo.GetComponent<Lamp>().color = ZoneLampColors[Layout.Zones[cell] % ZoneLampColors.Length];
             }
 
-            // Exit portal at the back of its cell, facing the opening.
             {
                 var dir = Layout.FirstOpenDirection(Layout.Exit);
                 MazeGrid.Delta(dir, out int dx, out int dy);
@@ -112,7 +103,6 @@ namespace MazeCollector
                 Instantiate(exitPrefab, pos, Quaternion.LookRotation(facing, Vector3.up), world);
             }
 
-            // Player at spawn, looking down the first corridor.
             {
                 var dir = Layout.FirstOpenDirection(Layout.Spawn);
                 MazeGrid.Delta(dir, out int dx, out int dy);
@@ -132,7 +122,6 @@ namespace MazeCollector
                 if (audio != null) Player.Stepped += audio.PlayStep;
             }
 
-            // The hooded figure.
             Enemy = null;
             if (config.enemyEnabled && enemyPrefab != null)
             {
@@ -142,7 +131,6 @@ namespace MazeCollector
                 Enemy.Caught += OnCaught;
             }
 
-            // Fireflies drifting through the whole maze.
             var area = new Vector3(grid.Width * config.cellSize + 24f, 3.2f, grid.Height * config.cellSize + 24f);
             ParticleFactory.Fireflies(world, glowMaterial, mazeBuilder.MazeCenter(grid) + Vector3.up * 1.9f, area, 300);
         }
@@ -186,8 +174,6 @@ namespace MazeCollector
                 dangerVolume.weight = _dangerWeight;
             }
         }
-
-        // ---- The enemy catches the player -------------------------------------------------------------------------
 
         void OnCaught()
         {

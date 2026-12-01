@@ -9,10 +9,6 @@ namespace MazeCollector
         Recharging
     }
 
-    /// <summary>
-    /// Pure C# timing for a use-then-recharge ability: ready, active for a while, then recharging for a while.
-    /// The recharge starts when the effect ends. Kept free of Unity types so it can be unit tested.
-    /// </summary>
     public sealed class AbilityTimer
     {
         float _elapsed;
@@ -34,7 +30,6 @@ namespace MazeCollector
         public bool IsReady => State == AbilityState.Ready;
         public bool IsActive => State == AbilityState.Active;
 
-        /// <summary>For the HUD ring: 1 when ready, draining 1 to 0 while active, filling 0 to 1 while recharging.</summary>
         public float Charge
         {
             get

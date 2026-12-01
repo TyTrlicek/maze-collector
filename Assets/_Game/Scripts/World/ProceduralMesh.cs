@@ -3,10 +3,8 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>Small mesh helpers so the game needs no imported art.</summary>
     public static class ProceduralMesh
     {
-        /// <summary>A vertical quad from y = 0 up to height, centred on x, facing +z. UVs run 0..1.</summary>
         public static Mesh StandingQuad(float width, float height)
         {
             var mesh = new Mesh { name = "StandingQuad" };
@@ -23,7 +21,6 @@ namespace MazeCollector
             return mesh;
         }
 
-        /// <summary>A quad centred on the origin, facing +z.</summary>
         public static Mesh CentredQuad(float size)
         {
             var mesh = new Mesh { name = "CentredQuad" };
@@ -40,10 +37,6 @@ namespace MazeCollector
             return mesh;
         }
 
-        /// <summary>
-        /// A smooth surface of revolution around the Y axis. Heights must ascend. Each (radius, height) pair is one
-        /// ring; normals follow the profile, so cloaks and hoods shade smoothly.
-        /// </summary>
         public static Mesh Lathe(float[] radii, float[] heights, int segments = 28)
         {
             int n = radii.Length;
@@ -85,7 +78,6 @@ namespace MazeCollector
             return mesh;
         }
 
-        /// <summary>A ring in the XY plane (a doughnut lying upright, facing +z).</summary>
         public static Mesh Torus(float radius, float tube, int segments = 72, int sides = 16)
         {
             var verts = new List<Vector3>();
@@ -127,13 +119,8 @@ namespace MazeCollector
         }
     }
 
-    /// <summary>Which side of an axis-aligned box a face belongs to.</summary>
     public enum BoxFace { PosZ, NegZ, PosX, NegX, Top }
 
-    /// <summary>
-    /// Accumulates faces of axis-aligned boxes into one mesh, with UVs measured in world metres. Faces can be added
-    /// one at a time, so each side of a wall can go to a different mesh (a different zone's material).
-    /// </summary>
     public sealed class BoxMeshBuilder
     {
         readonly List<Vector3> _verts = new List<Vector3>();
@@ -145,20 +132,12 @@ namespace MazeCollector
 
         public int FaceCount => _verts.Count / 4;
 
-        /// <param name="uTile">Metres of wall covered by one horizontal repeat of the texture.</param>
-        /// <param name="vTile">Metres covered by one vertical repeat (the wall height).</param>
         public BoxMeshBuilder(float uTile, float vTile)
         {
             _uTile = uTile;
             _vTile = vTile;
         }
 
-        /// <summary>
-        /// Adds one face of a box standing on y = 0. Along the face, U is the world coordinate divided by the tile
-        /// width plus <paramref name="uOffset"/>; pass a random offset so repeats do not line up. When
-        /// <paramref name="centreTexture"/> is set, the texture's middle (U = 0.5) lands in the middle of the face,
-        /// which is how decorated panels get their feature centred on the wall.
-        /// </summary>
         public void AddFace(BoxFace face, Vector3 centre, Vector3 size, float uOffset = 0f, bool centreTexture = false)
         {
             float x0 = centre.x - size.x * 0.5f, x1 = centre.x + size.x * 0.5f;
@@ -185,7 +164,6 @@ namespace MazeCollector
             }
         }
 
-        /// <summary>Adds all five visible faces of a box to this one mesh.</summary>
         public void AddWallBox(Vector3 centre, Vector3 size)
         {
             foreach (BoxFace f in System.Enum.GetValues(typeof(BoxFace))) AddFace(f, centre, size);
@@ -224,7 +202,6 @@ namespace MazeCollector
             _verts.Add(new Vector3(x0, y, z0)); _verts.Add(new Vector3(x1, y, z0));
             _verts.Add(new Vector3(x1, y, z1)); _verts.Add(new Vector3(x0, y, z1));
             for (int i = 0; i < 4; i++) _norms.Add(Vector3.up);
-            // Sample the lit top strip of the texture so caps catch the light.
             for (int i = 0; i < 4; i++) _uvs.Add(new Vector2(0.5f, 0.98f));
             _tris.AddRange(new[] { start, start + 2, start + 1, start, start + 3, start + 2 });
         }

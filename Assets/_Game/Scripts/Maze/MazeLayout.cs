@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// A generated maze plus the cells chosen for the player start, the exit, the collectibles and the lamps.
-    /// Pure data, so the same seed can be rebuilt and tested without Unity objects.
-    /// </summary>
     public sealed class MazeLayout
     {
         public MazeGrid Grid { get; private set; }
@@ -15,9 +11,7 @@ namespace MazeCollector
         public int Exit { get; private set; }
         public List<int> Collectibles { get; private set; }
         public List<int> Lamps { get; private set; }
-        /// <summary>Where the enemy waits: well away from the spawn, but not on top of the exit.</summary>
         public int EnemyStart { get; private set; }
-        /// <summary>The visual zone (0 to ZoneCount - 1) of every cell. Zones are connected regions of the maze.</summary>
         public int[] Zones { get; private set; }
         public int ZoneCount { get; private set; }
 
@@ -44,7 +38,6 @@ namespace MazeCollector
             return layout;
         }
 
-        /// <summary>The exit is the cell farthest from the spawn by walking distance; dead ends win ties.</summary>
         static int PickExit(MazeGrid grid, int spawn, int[] fromSpawn)
         {
             int best = -1;
@@ -62,10 +55,6 @@ namespace MazeCollector
             return best;
         }
 
-        /// <summary>
-        /// Splits the maze into connected regions. Seeds are spread out by walking distance (the first is the
-        /// spawn cell), and every cell joins the seed it can reach in the fewest steps.
-        /// </summary>
         void AssignZones(int zoneCount)
         {
             zoneCount = Mathf.Clamp(zoneCount, 1, Grid.CellCount);
@@ -114,7 +103,6 @@ namespace MazeCollector
             return list;
         }
 
-        /// <summary>The first open direction of a cell, used to face the player and the exit portal.</summary>
         public Wall FirstOpenDirection(int cell)
         {
             foreach (var dir in Grid.OpenDirections(Grid.X(cell), Grid.Y(cell))) return dir;

@@ -4,14 +4,8 @@ using UnityEngine;
 
 namespace MazeCollector.Editor
 {
-    /// <summary>
-    /// Generates the project's textures procedurally and saves them as PNGs. Noise is periodic, so the wall
-    /// texture tiles seamlessly along its length and the floor texture tiles in both directions.
-    /// </summary>
     public static class TextureFactory
     {
-        // ---- Noise ----------------------------------------------------------------------------------------------
-
         static float Hash(int x, int y, int seed)
         {
             unchecked
@@ -25,14 +19,13 @@ namespace MazeCollector.Editor
 
         static float Smooth(float t) => t * t * (3f - 2f * t);
 
-        /// <summary>HLSL-style smoothstep: 0 below edge0, 1 above edge1, smooth in between (edge0 may exceed edge1).</summary>
+        // HLSL-style smoothstep. Mathf.SmoothStep is a lerp, not this.
         static float Step(float edge0, float edge1, float x)
         {
             float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
             return t * t * (3f - 2f * t);
         }
 
-        /// <summary>Value noise that repeats every fx cells horizontally and fy cells vertically (u, v in 0..1).</summary>
         static float Periodic(float u, float v, int fx, int fy, int seed, bool wrapY)
         {
             float x = u * fx, y = v * fy;
@@ -58,8 +51,6 @@ namespace MazeCollector.Editor
             return sum / norm;
         }
 
-        // ---- Output ---------------------------------------------------------------------------------------------
-
         static void Save(string path, Texture2D tex)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -84,7 +75,6 @@ namespace MazeCollector.Editor
             imp.SaveAndReimport();
         }
 
-        /// <summary>Converts a tileable height field into a tangent-space normal map.</summary>
         static Texture2D NormalFromHeight(float[] h, int w, int ht, float strength, bool wrapY)
         {
             var tex = new Texture2D(w, ht, TextureFormat.RGBA32, false, true);
@@ -106,19 +96,11 @@ namespace MazeCollector.Editor
             return tex;
         }
 
-        // ---- Textures -------------------------------------------------------------------------------------------
-
-        // ---- Walls: four styles, each with a plain and a decorated version -----------------------------------
-
         public const int WallStyleCount = 4;
         public static readonly string[] WallStyleNames = { "Plaster", "Sandstone", "Marble", "Moss" };
 
         static float Ao(float v) => Mathf.Lerp(0.50f, 1f, Step(0f, 0.42f, v)) * (1f + 0.10f * Step(0.80f, 1f, v));
 
-        /// <summary>
-        /// Periodic Worley (cellular) noise: distance to the nearest and second nearest feature point, plus the
-        /// nearest point's cell. It tiles in x, and in y when wrapY is set.
-        /// </summary>
         static void Worley(float u, float v, int gx, int gy, int seed, bool wrapY, out float f1, out float f2, out int cellX, out int cellY)
         {
             float px = u * gx, py = v * gy;
@@ -144,7 +126,6 @@ namespace MazeCollector.Editor
             }
         }
 
-        /// <summary>Builds a 1024 x 512 wall texture (6 m wide, 3 m tall) from a shader that returns colour and height.</summary>
         static void WallTexture(string albedoPath, string normalPath, float normalStrength, System.Func<float, float, Vector4> shade)
         {
             const int w = 1024, h = 512;
@@ -178,7 +159,6 @@ namespace MazeCollector.Editor
             }
         }
 
-        /// <summary>Soft periwinkle plaster with a baseboard. The decorated version adds a crack and damp streaks.</summary>
         static Vector4 Plaster(float u, float v, bool accent)
         {
             var plaster = new Color(0.80f, 0.77f, 0.86f);
@@ -208,13 +188,12 @@ namespace MazeCollector.Editor
             return new Vector4(c.r * k, c.g * k, c.b * k, hgt);
         }
 
-        /// <summary>Warm sandstone blocks in eight courses. The decorated version has a recessed arched niche.</summary>
         static Vector4 Sandstone(float u, float v, bool accent)
         {
             const int courses = 8;
             int course = Mathf.Clamp(Mathf.FloorToInt(v * courses), 0, courses - 1);
             float ly = v * courses - course;
-            int blocks = 5 + (int)(Hash(course, 3, 5) * 2f);                 // 5 or 6 blocks per 6 m course
+            int blocks = 5 + (int)(Hash(course, 3, 5) * 2f);
             float off = Hash(course, 7, 9);
             float bx = u * blocks + off;
             int k = Mathf.FloorToInt(bx);
@@ -256,7 +235,6 @@ namespace MazeCollector.Editor
             return new Vector4(c.r * k2, c.g * k2, c.b * k2, hgt);
         }
 
-        /// <summary>Pale rose marble with soft veins and a skirting board. The decorated version has framed gold inlay panels.</summary>
         static Vector4 Marble(float u, float v, bool accent)
         {
             var rose = new Color(1.00f, 0.58f, 0.72f);
@@ -304,7 +282,6 @@ namespace MazeCollector.Editor
             return new Vector4(c.r * k, c.g * k, c.b * k, hgt);
         }
 
-        /// <summary>Rough green-grey stones with mossy patches. The decorated version has a moss canopy and hanging vines.</summary>
         static Vector4 Moss(float u, float v, bool accent)
         {
             Worley(u, v, 18, 8, 71, false, out float f1, out float f2, out int cx, out int cy);
@@ -337,8 +314,6 @@ namespace MazeCollector.Editor
             return new Vector4(c.r * k, c.g * k, c.b * k, hgt);
         }
 
-        // ---- Floors: neutral textures, tinted per zone by the material ---------------------------------------
-
         static void FloorTexture(string albedoPath, string normalPath, float normalStrength, System.Func<float, float, Vector4> shade)
         {
             const int size = 1024;
@@ -361,7 +336,6 @@ namespace MazeCollector.Editor
             Configure(normalPath, true, false, TextureWrapMode.Repeat, 8);
         }
 
-        /// <summary>Large square tiles, four by four per 4 m cell, with fine grout lines.</summary>
         public static void FloorTiles(string albedoPath, string normalPath)
         {
             const int tiles = 4;
@@ -381,7 +355,6 @@ namespace MazeCollector.Editor
             });
         }
 
-        /// <summary>Irregular flagstone slabs, found by cellular noise, with dark joints.</summary>
         public static void FloorFlagstone(string albedoPath, string normalPath)
         {
             var stone = new Color(0.55f, 0.53f, 0.55f);
@@ -400,7 +373,6 @@ namespace MazeCollector.Editor
             });
         }
 
-        /// <summary>A soft round glow: white, with the falloff stored in alpha.</summary>
         public static void Glow(string path)
         {
             const int s = 256;
@@ -412,7 +384,6 @@ namespace MazeCollector.Editor
                 float dx = (x + 0.5f) / s * 2f - 1f, dy = (y + 0.5f) / s * 2f - 1f;
                 float r2 = dx * dx + dy * dy;
                 float a = Mathf.Exp(-r2 * 5.5f) * Step(1f, 0.85f, Mathf.Sqrt(r2));
-                // A tiny hot core makes the centre read as a light source.
                 a += Mathf.Exp(-r2 * 70f) * 0.9f;
                 byte b = (byte)(Mathf.Clamp01(a) * 255f);
                 px[y * s + x] = new Color32(255, 255, 255, b);
@@ -423,7 +394,6 @@ namespace MazeCollector.Editor
             Configure(path, false, false, TextureWrapMode.Clamp, 1, false);
         }
 
-        /// <summary>A tall light shaft: narrow gaussian across, strong near the base, fading away upward.</summary>
         public static void Beam(string path)
         {
             const int w = 128, h = 512;

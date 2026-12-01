@@ -2,14 +2,10 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Every sound in the game is synthesised here, so the project ships with no audio files and no licences to credit.
-    /// </summary>
     public static class ProceduralAudio
     {
         const int Rate = 44100;
 
-        // C major pentatonic, so every pickup chime lands on a pleasant, ascending note.
         static readonly int[] PentatonicSemitones = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21 };
 
         public static float Frequency(int semitonesFromA3) => 220f * Mathf.Pow(2f, semitonesFromA3 / 12f);
@@ -30,7 +26,6 @@ namespace MazeCollector
             return s * env;
         }
 
-        /// <summary>The nth pickup chime, climbing the pentatonic scale.</summary>
         public static AudioClip Pickup(int index)
         {
             int step = PentatonicSemitones[Mathf.Clamp(index, 0, PentatonicSemitones.Length - 1)];
@@ -45,7 +40,6 @@ namespace MazeCollector
             return Make("Pickup" + index, data);
         }
 
-        /// <summary>A soft rising shimmer when the exit opens.</summary>
         public static AudioClip GateOpen()
         {
             int n = (int)(Rate * 2.2f);
@@ -63,7 +57,6 @@ namespace MazeCollector
             return Make("GateOpen", data);
         }
 
-        /// <summary>A gentle major arpeggio that rings out on victory.</summary>
         public static AudioClip Win()
         {
             int[] notes = { 0, 4, 7, 12, 16, 19, 24 };
@@ -84,7 +77,6 @@ namespace MazeCollector
             return Make("Win", data);
         }
 
-        /// <summary>A muted footstep: a short low thump plus a breath of filtered noise.</summary>
         public static AudioClip Footstep(int variant)
         {
             int n = (int)(Rate * 0.18f);
@@ -102,7 +94,6 @@ namespace MazeCollector
             return Make("Step" + variant, data);
         }
 
-        /// <summary>A one-second "lub-dub" loop. Played faster and louder as the enemy closes in.</summary>
         public static AudioClip Heartbeat()
         {
             int n = Rate;
@@ -123,7 +114,6 @@ namespace MazeCollector
             return Make("Heartbeat", data);
         }
 
-        /// <summary>A low, dissonant hit when the enemy catches you.</summary>
         public static AudioClip Caught()
         {
             int n = (int)(Rate * 1.3f);
@@ -142,7 +132,6 @@ namespace MazeCollector
             return Make("Caught", data);
         }
 
-        /// <summary>A bright rising sweep with a bell on top: the shield snapping on.</summary>
         public static AudioClip ShieldOn()
         {
             int n = (int)(Rate * 0.9f);
@@ -161,7 +150,6 @@ namespace MazeCollector
             return Make("ShieldOn", data);
         }
 
-        /// <summary>A softer falling tone: the shield fading.</summary>
         public static AudioClip ShieldOff()
         {
             int n = (int)(Rate * 0.7f);
@@ -179,7 +167,6 @@ namespace MazeCollector
             return Make("ShieldOff", data);
         }
 
-        /// <summary>Two quick bells: the shield is ready again.</summary>
         public static AudioClip ShieldReady()
         {
             int n = (int)(Rate * 0.9f);
@@ -193,7 +180,6 @@ namespace MazeCollector
             return Make("ShieldReady", data);
         }
 
-        /// <summary>A short, quiet blip for menu hover and press.</summary>
         public static AudioClip Tick()
         {
             int n = (int)(Rate * 0.12f);
@@ -206,7 +192,6 @@ namespace MazeCollector
             return Make("Tick", data);
         }
 
-        /// <summary>A soft low knock for the locked exit.</summary>
         public static AudioClip Locked()
         {
             int n = (int)(Rate * 0.5f);
@@ -219,16 +204,13 @@ namespace MazeCollector
             return Make("Locked", data);
         }
 
-        /// <summary>
-        /// A slowly breathing pad that loops with no seam. Each partial is snapped to a whole number of cycles
-        /// over the loop length, so the last sample flows straight into the first.
-        /// </summary>
         public static AudioClip AmbientPad()
         {
             const float length = 32f;
             int n = (int)(Rate * length);
             var data = new float[n];
 
+            // Whole cycles per loop, so the end flows into the start.
             float Snap(float f) => Mathf.Round(f * length) / length;
             float[] freqs = { Snap(Frequency(-24)), Snap(Frequency(-17)), Snap(Frequency(-12)), Snap(Frequency(-5)), Snap(Frequency(2)) };
             float[] amps = { 0.34f, 0.2f, 0.22f, 0.12f, 0.06f };

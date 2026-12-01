@@ -4,11 +4,6 @@ namespace MazeCollector
 {
     public static class MazeSpotPicker
     {
-        /// <summary>
-        /// Greedy farthest-point sampling by walking distance. Each pick maximises its distance to everything
-        /// already chosen (the seeds plus earlier picks), so the result spreads through the whole maze.
-        /// Dead ends get a flat score bonus. Ties go to the lowest cell index, which keeps the result deterministic.
-        /// </summary>
         public static List<int> FarthestSample(MazeGrid grid, IList<int> seeds, IList<int> candidates, int count, float deadEndBonus)
         {
             const int Unset = int.MaxValue / 2;

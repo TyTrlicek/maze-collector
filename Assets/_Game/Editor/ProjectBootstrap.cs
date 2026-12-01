@@ -8,10 +8,6 @@ using UnityEngine.SceneManagement;
 
 namespace MazeCollector.Editor
 {
-    /// <summary>
-    /// One menu command that (re)creates every generated asset: textures, materials, volume profiles, prefabs and the
-    /// Main scene. It is safe to run repeatedly. Hand-tweaked GameConfig values are kept.
-    /// </summary>
     public static class ProjectBootstrap
     {
         const string Root = "Assets/_Game";
@@ -21,7 +17,6 @@ namespace MazeCollector.Editor
         const string Settings = Root + "/Settings";
         const string ScenePath = Root + "/Scenes/Main.unity";
 
-        // Palette: a moonlit lavender night with warm lights.
         static readonly Color FogColor = new Color(0.115f, 0.100f, 0.235f);
         static readonly Color Gold = new Color(1f, 0.78f, 0.38f);
         static readonly Color Amber = new Color(1f, 0.64f, 0.32f);
@@ -49,13 +44,10 @@ namespace MazeCollector.Editor
             AssetDatabase.Refresh();
         }
 
-        // ---- Textures -------------------------------------------------------------------------------------------
-
         static string WallTexName(int style, bool accent) => "Wall_" + TextureFactory.WallStyleNames[style] + (accent ? "_Accent" : "");
 
         static void BuildTextures()
         {
-            // Remove the single-style textures and materials from earlier versions.
             foreach (var old in new[] { Textures + "/Wall_Albedo.png", Textures + "/Wall_Normal.png", Textures + "/Floor_Albedo.png",
                                         Textures + "/Floor_Normal.png", Materials + "/Wall.mat", Materials + "/Floor.mat" })
                 if (File.Exists(old)) AssetDatabase.DeleteAsset(old);
@@ -73,8 +65,6 @@ namespace MazeCollector.Editor
         }
 
         static Texture2D Tex(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "/" + name);
-
-        // ---- Materials ------------------------------------------------------------------------------------------
 
         sealed class Mats
         {
@@ -124,7 +114,6 @@ namespace MazeCollector.Editor
         {
             var mats = new Mats();
 
-            // Four wall styles, each plain and decorated.
             float[] smooth = { 0.16f, 0.10f, 0.55f, 0.12f };
             float[] bump = { 0.30f, 0.55f, 0.20f, 0.60f };
             for (int style = 0; style < TextureFactory.WallStyleCount; style++)
@@ -137,7 +126,6 @@ namespace MazeCollector.Editor
                 mats.Walls[style * 2 + a] = m;
             }
 
-            // Floors: two neutral textures, tinted per zone.
             var floorTints = new[]
             {
                 new Color(0.72f, 0.70f, 1.00f), new Color(1.00f, 0.78f, 0.55f),
@@ -203,8 +191,6 @@ namespace MazeCollector.Editor
             return mats;
         }
 
-        // ---- Config ---------------------------------------------------------------------------------------------
-
         static GameConfig BuildConfig()
         {
             string path = Settings + "/GameConfig.asset";
@@ -216,8 +202,6 @@ namespace MazeCollector.Editor
             }
             return cfg;
         }
-
-        // ---- Volume profiles ------------------------------------------------------------------------------------
 
         sealed class Profiles
         {
@@ -300,8 +284,6 @@ namespace MazeCollector.Editor
             return profiles;
         }
 
-        // ---- Prefabs --------------------------------------------------------------------------------------------
-
         sealed class PrefabSet
         {
             public GameObject Player, Collectible, Exit, Lamp, Enemy;
@@ -341,7 +323,6 @@ namespace MazeCollector.Editor
         {
             var set = new PrefabSet();
 
-            // Player: capsule controller with the camera as a child.
             var player = new GameObject("Player") { tag = "Player" };
             var cc = player.AddComponent<CharacterController>();
             cc.height = 1.8f;
@@ -394,13 +375,10 @@ namespace MazeCollector.Editor
             return set;
         }
 
-        // ---- Scene ----------------------------------------------------------------------------------------------
-
         static void BuildScene(Mats mats, GameConfig config, Profiles profiles, PrefabSet prefabs)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // Moonlight: soft, cool and low enough to throw long wall shadows.
             var moonGo = new GameObject("Moon");
             moonGo.transform.rotation = Quaternion.Euler(32f, -38f, 0f);
             var moon = moonGo.AddComponent<Light>();
@@ -411,7 +389,6 @@ namespace MazeCollector.Editor
             moon.shadowStrength = 0.92f;
             RenderSettings.sun = moon;
 
-            // Sky, fog, ambient.
             var moonDir = -moonGo.transform.forward;
             mats.Sky.SetColor("_Zenith", new Color(0.02f, 0.022f, 0.09f));
             mats.Sky.SetColor("_Horizon", new Color(0.20f, 0.17f, 0.38f));
@@ -433,7 +410,6 @@ namespace MazeCollector.Editor
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
             RenderSettings.reflectionIntensity = 0.7f;
 
-            // Global volumes.
             var mainVolGo = new GameObject("Global Volume");
             var mainVol = mainVolGo.AddComponent<Volume>();
             mainVol.isGlobal = true;
@@ -460,7 +436,6 @@ namespace MazeCollector.Editor
             shieldVol.weight = 0f;
             shieldVol.sharedProfile = profiles.Shield;
 
-            // Game root.
             var root = new GameObject("Game");
             root.AddComponent<GameManager>();
             root.AddComponent<AudioDirector>();
@@ -491,8 +466,6 @@ namespace MazeCollector.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
-        // ---- Project settings -----------------------------------------------------------------------------------
-
         static void ApplyProjectSettings()
         {
             PlayerSettings.productName = "Maze Collector";
@@ -518,9 +491,6 @@ namespace MazeCollector.Editor
             }
         }
 
-        // ---- Command line entry points --------------------------------------------------------------------------
-
-        /// <summary>Builds the macOS standalone player into Builds/macOS.</summary>
         public static void BuildMacPlayer()
         {
             BuildAll();

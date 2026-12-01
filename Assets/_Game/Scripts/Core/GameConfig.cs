@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>Tunable settings for one run of the game. Lives as an asset so it can be tweaked without code.</summary>
     [CreateAssetMenu(menuName = "Maze Collector/Game Config", fileName = "GameConfig")]
     public sealed class GameConfig : ScriptableObject
     {

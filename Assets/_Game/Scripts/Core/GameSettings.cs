@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>Player preferences, saved between runs.</summary>
     public static class GameSettings
     {
         const string SensitivityKey = "mc.sensitivity";
@@ -12,7 +11,6 @@ namespace MazeCollector
         public const float MinSensitivity = 0.04f;
         public const float MaxSensitivity = 0.30f;
 
-        /// <summary>Mouse look in degrees per pixel.</summary>
         public static float LookSensitivity
         {
             get => PlayerPrefs.GetFloat(SensitivityKey, 0.12f);
@@ -30,7 +28,6 @@ namespace MazeCollector
         }
     }
 
-    /// <summary>Small static event hub for messages that should not require a direct reference.</summary>
     public static class GameEvents
     {
         public static event Action<string> Toast;

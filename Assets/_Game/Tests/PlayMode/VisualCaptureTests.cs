@@ -7,10 +7,6 @@ using UnityEngine.TestTools;
 
 namespace MazeCollector.Tests
 {
-    /// <summary>
-    /// Renders a set of reference frames from the real Main scene to PNG files so the look can be reviewed without
-    /// opening the editor. Output goes to the folder in MC_SHOTS_DIR, or Screenshots/ inside the project.
-    /// </summary>
     [Category("Visual")]
     public class VisualCaptureTests
     {
@@ -75,13 +71,11 @@ namespace MazeCollector.Tests
             ui.AttachToCamera(cam);
             yield return Settle(20);
 
-            // Title: orbit view with the title screen up.
             Shoot(cam, "01_title");
 
-            // Gameplay.
             gm.diveDuration = 0.1f;
             var enemy = Object.FindFirstObjectByType<Enemy>();
-            if (enemy != null) enemy.Frozen = true;   // it would wake mid-capture; it is posed by hand below
+            if (enemy != null) enemy.Frozen = true;
             gm.BeginRun();
             yield return new WaitForSeconds(1.2f);
             var rig = player.GetComponentInChildren<CameraRig>();
@@ -89,7 +83,6 @@ namespace MazeCollector.Tests
 
             Shoot(cam, "02_spawn");
 
-            // Look at the first collectible from a few metres away.
             var orb = Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None)[0];
             var orbPos = orb.transform.position;
             var layout = director.Layout;
@@ -98,7 +91,6 @@ namespace MazeCollector.Tests
 
             Vector3 StandNear(Vector3 target, float back)
             {
-                // Choose the open direction from the target cell that has the longest clear run behind it.
                 int cell = grid.Index(Mathf.FloorToInt(target.x / cs), Mathf.FloorToInt(target.z / cs));
                 foreach (var dir in grid.OpenDirections(grid.X(cell), grid.Y(cell)))
                 {
@@ -113,7 +105,6 @@ namespace MazeCollector.Tests
             yield return Settle();
             Shoot(cam, "03_orb");
 
-            // A lamp.
             var lamp = Object.FindFirstObjectByType<Lamp>();
             var lampPos = lamp.transform.position;
             var lampStand = StandNear(new Vector3(lampPos.x, 0.05f, lampPos.z), 3.0f);
@@ -121,7 +112,6 @@ namespace MazeCollector.Tests
             yield return Settle();
             Shoot(cam, "04_lamp");
 
-            // Exit, locked.
             var exit = Object.FindFirstObjectByType<ExitPortal>();
             var exitPos = exit.transform.position;
             var exitStand = exitPos + exit.transform.forward * 3.4f;
@@ -130,7 +120,6 @@ namespace MazeCollector.Tests
             yield return Settle();
             Shoot(cam, "05_exit_locked");
 
-            // Collect everything with the real triggers, then show the open gate.
             var all = Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None);
             for (int i = 0; i < all.Length; i++)
             {
@@ -143,7 +132,6 @@ namespace MazeCollector.Tests
             yield return new WaitForSeconds(2.2f);
             Shoot(cam, "06_exit_open");
 
-            // From farther away, to see the beam over the walls.
             var far = exitPos + exit.transform.forward * 7.5f;
             far.y = 0.05f;
             Face(player, far, exitPos + Vector3.up * 9f);
@@ -154,7 +142,6 @@ namespace MazeCollector.Tests
             var mpb = new MaterialPropertyBlock();
             bm.GetPropertyBlock(mpb);
             Debug.Log("BEAM MPB tint=" + mpb.GetColor("_Tint"));
-            // Close, looking straight up the beam.
             var below = exitPos + exit.transform.forward * 1.6f;
             below.y = 0.05f;
             Face(player, below, exitPos + Vector3.up * 12f);
@@ -163,7 +150,6 @@ namespace MazeCollector.Tests
             foreach (var r in exit.GetComponentsInChildren<MeshRenderer>())
                 Debug.Log("PORTAL RENDERER " + r.name + " enabled=" + r.enabled + " visible=" + r.isVisible + " bounds=" + r.bounds + " mat=" + r.sharedMaterial);
 
-            // The enemy, from across a corridor and up close.
             if (enemy != null)
             {
                 int ea = -1, eb = -1;
@@ -182,7 +168,6 @@ namespace MazeCollector.Tests
                 var pb = new Vector3((g2.X(eb) + 0.5f) * cs, 0.05f, (g2.Y(eb) + 0.5f) * cs);
                 enemy.TeleportTo(pb);
                 enemy.FaceTowards(pa);
-                // Turn the figure to face the player.
                 Face(player, pa, pb + Vector3.up * 2.0f);
                 yield return Settle(10);
                 Shoot(cam, "10_enemy_far");
@@ -194,7 +179,6 @@ namespace MazeCollector.Tests
                 Shoot(cam, "11_enemy_close");
             }
 
-            // The shield: first on its own, then with the enemy pressing against it.
             if (enemy != null)
             {
                 var sh = player.GetComponent<PlayerShield>();
@@ -215,7 +199,6 @@ namespace MazeCollector.Tests
                 yield return new WaitForSeconds(sh.duration + 0.5f);
             }
 
-            // Corner and pillar close-ups, to check for flicker or seams where walls meet.
             for (int z = 0; z < layout.ZoneCount; z++)
             {
                 int cell = -1;
@@ -223,13 +206,11 @@ namespace MazeCollector.Tests
                     if (layout.Zones[i] == z && grid.OpenCount(grid.X(i), grid.Y(i)) == 2) cell = i;
                 if (cell < 0) continue;
                 var centre = new Vector3((grid.X(cell) + 0.5f) * cs, 0.05f, (grid.Y(cell) + 0.5f) * cs);
-                // Look at a corner of the cell from its middle.
                 Face(player, centre, centre + new Vector3(1f, 0f, 1f) * 2.6f + Vector3.up * 1.3f);
                 yield return Settle(4);
                 Shoot(cam, "16_corner_zone" + z);
             }
 
-            // Each visual zone, looking down one of its corridors.
             for (int z = 0; z < layout.ZoneCount; z++)
             {
                 int cell = -1;
@@ -244,13 +225,11 @@ namespace MazeCollector.Tests
                 Shoot(cam, "13_zone" + z);
             }
 
-            // Pause menu.
             gm.Pause();
             yield return new WaitForSecondsRealtime(0.9f);
             Shoot(cam, "08_pause");
             gm.Resume();
 
-            // Win.
             player.Teleport(exitPos + Vector3.up * 0.05f, 0f);
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();

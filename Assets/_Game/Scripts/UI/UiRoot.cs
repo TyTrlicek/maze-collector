@@ -6,10 +6,6 @@ using UnityEngine.UI;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Builds and drives every screen: title, HUD, pause menu and win panel. All of it is created in code so the
-    /// scene stays small and the look is defined in one place.
-    /// </summary>
     public sealed class UiRoot : MonoBehaviour
     {
         sealed class Screen
@@ -74,7 +70,6 @@ namespace MazeCollector
             gm.Won -= OnWon;
         }
 
-        /// <summary>Renders the interface through a camera instead of as an overlay. Used for screenshots.</summary>
         public void AttachToCamera(Camera cam)
         {
             _canvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -89,8 +84,6 @@ namespace MazeCollector
             var module = go.AddComponent<InputSystemUIInputModule>();
             module.AssignDefaultActions();
         }
-
-        // ---- Construction ---------------------------------------------------------------------------------------
 
         void Build()
         {
@@ -178,7 +171,6 @@ namespace MazeCollector
             _crosshair = UiKit.Picture(root, "Crosshair", UiKit.Circle, new Color(1f, 1f, 1f, 0.55f));
             UiKit.Place(_crosshair.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f));
 
-            // Shield ring, bottom right: fills as it recharges, drains while the shield is up.
             var ability = UiKit.Node("Ability", root);
             UiKit.Place(ability, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-64f, 56f), new Vector2(84f, 84f));
             _abilityGlow = UiKit.Picture(ability, "Glow", UiKit.SoftCircle, new Color(UiKit.Gold.r, UiKit.Gold.g, UiKit.Gold.b, 0f));
@@ -340,8 +332,6 @@ namespace MazeCollector
             _dead.FirstSelected = again.gameObject;
         }
 
-        // ---- Events ---------------------------------------------------------------------------------------------
-
         void OnCountChanged(int collected, int total)
         {
             while (_dots.Count < total) AddDot();
@@ -477,8 +467,6 @@ namespace MazeCollector
             float visible = s < 0.995f ? 1f : 0f;
             _staminaGroup.alpha = Mathf.MoveTowards(_staminaGroup.alpha, visible, dt * (visible > 0f ? 6f : 1.2f));
         }
-
-        // ---- Per-frame ------------------------------------------------------------------------------------------
 
         void Update()
         {

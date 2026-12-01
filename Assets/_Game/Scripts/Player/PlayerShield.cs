@@ -4,11 +4,6 @@ using UnityEngine.InputSystem;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// A short-lived shield on the F key (or B / right bumper on a controller). While it is up the enemy cannot
-    /// kill the player; it keeps chasing. After it ends there is a long recharge. A hexagonal force field is drawn
-    /// around the player, seen from inside through the camera.
-    /// </summary>
     public sealed class PlayerShield : MonoBehaviour
     {
         [SerializeField] Material fieldMaterial;
@@ -72,7 +67,6 @@ namespace MazeCollector
         void OnDisable() => _use?.Disable();
         void OnDestroy() => _use?.Dispose();
 
-        /// <summary>Tries to raise the shield. Only works while a run is in progress.</summary>
         public bool Use()
         {
             var gm = GameManager.Instance;
@@ -88,7 +82,6 @@ namespace MazeCollector
             var gm = GameManager.Instance;
             if (gm != null && gm.State != GameState.Playing && gm.State != GameState.Paused && _timer.IsActive)
             {
-                // The run ended (won or died): drop the shield.
                 _timer.Reset();
             }
 
@@ -99,13 +92,11 @@ namespace MazeCollector
             _renderer.enabled = visible;
             if (!visible) return;
 
-            // Pop in with a little overshoot, and breathe slowly.
             float e = _show * _show * (3f - 2f * _show);
             float pop = 0.55f + 0.45f * e + (target > 0f ? 0.06f * Mathf.Sin(_show * Mathf.PI) : 0f);
             float breathe = 1f + 0.015f * Mathf.Sin(Time.time * 2.2f);
             _bubble.localScale = Vector3.one * radius * 2f * pop * breathe;
 
-            // Blink in the last moments as a warning.
             float strength = e;
             if (_timer.IsActive && _timer.SecondsLeftActive < 0.8f)
                 strength *= 0.65f + 0.35f * Mathf.Sin(Time.time * 26f);

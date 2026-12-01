@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>Builds the handful of particle systems the game uses, all with the additive Glow material.</summary>
     public static class ParticleFactory
     {
         static ParticleSystem Begin(Transform parent, string name, Material material, Vector3 localPosition, out ParticleSystemRenderer renderer)
@@ -33,7 +32,6 @@ namespace MazeCollector
             return g;
         }
 
-        /// <summary>One large soft sprite that sits still. Scale its transform to make it breathe.</summary>
         public static ParticleSystem Halo(Transform parent, Material material, Color color, float size, Vector3 localPosition)
         {
             var ps = Begin(parent, "Halo", material, localPosition, out _);
@@ -60,7 +58,6 @@ namespace MazeCollector
             return ps;
         }
 
-        /// <summary>Tiny motes that drift upward around a point.</summary>
         public static ParticleSystem Sparkles(Transform parent, Material material, Color color, float radius, float rate, Vector3 localPosition)
         {
             var ps = Begin(parent, "Sparkles", material, localPosition, out _);
@@ -89,7 +86,6 @@ namespace MazeCollector
             return ps;
         }
 
-        /// <summary>A one-shot radial burst that cleans itself up.</summary>
         public static GameObject Burst(Vector3 position, Material material, Color color, int count, float speed, float size)
         {
             var root = new GameObject("Burst");
@@ -143,7 +139,6 @@ namespace MazeCollector
             return root;
         }
 
-        /// <summary>Slow drifting fireflies filling the whole maze, for depth and life.</summary>
         public static ParticleSystem Fireflies(Transform parent, Material material, Vector3 centre, Vector3 area, int count)
         {
             var ps = Begin(parent, "Fireflies", material, centre, out _);
@@ -180,7 +175,6 @@ namespace MazeCollector
             return ps;
         }
 
-        /// <summary>Particles that spiral slowly around the exit ring.</summary>
         public static ParticleSystem Swirl(Transform parent, Material material, Color color, float radius, Vector3 localPosition)
         {
             var ps = Begin(parent, "Swirl", material, localPosition, out _);
@@ -216,7 +210,6 @@ namespace MazeCollector
         }
     }
 
-    /// <summary>Fades a light to nothing, then removes it.</summary>
     public sealed class LightFade : MonoBehaviour
     {
         public float duration = 1f;

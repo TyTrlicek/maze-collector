@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// A glowing ring set into the far wall of the exit cell. It starts dim and closed; once every light has been
-    /// gathered it blooms, throws a beam into the sky, and winning is just a step through it.
-    /// </summary>
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     public sealed class ExitPortal : MonoBehaviour
     {
@@ -46,7 +42,6 @@ namespace MazeCollector
             _discBlock = new MaterialPropertyBlock();
             _beamBlock = new MaterialPropertyBlock();
 
-            // Ring
             var ring = new GameObject("Ring");
             ring.transform.SetParent(transform, false);
             ring.transform.localPosition = new Vector3(0f, CentreHeight, 0f);
@@ -55,7 +50,6 @@ namespace MazeCollector
             _ring.sharedMaterial = ringMaterial;
             _ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Soft glowing disc inside the ring
             var disc = new GameObject("Disc");
             disc.transform.SetParent(transform, false);
             disc.transform.localPosition = new Vector3(0f, CentreHeight, 0f);
@@ -64,7 +58,6 @@ namespace MazeCollector
             _disc.sharedMaterial = glowMaterial;
             _disc.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            // Beam: two crossed quads reaching well above the walls.
             var beamRoot = new GameObject("Beam");
             beamRoot.transform.SetParent(transform, false);
             beamRoot.transform.localPosition = new Vector3(0f, 0.2f, 0f);
@@ -131,7 +124,6 @@ namespace MazeCollector
             float pulse = 1f + 0.12f * Mathf.Sin(time * 2.4f) * e;
             var col = Color.Lerp(LockedColor, OpenColor, e);
 
-            // HDR emission: dim and violet while locked, bright cyan when open.
             float emission = Mathf.Lerp(0.7f, 1.6f, e) * pulse + _winFlare * 1.0f;
             _ringBlock.SetColor(BaseColor, col * 0.35f);
             _ringBlock.SetColor(EmissionColor, col * emission);

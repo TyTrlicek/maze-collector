@@ -1,5 +1,3 @@
-// Additive, fog-aware glow used for halos, sparks, light beams and portal discs.
-// Works on meshes and on particle systems (vertex colour is multiplied in).
 Shader "MazeCollector/Glow"
 {
     Properties

@@ -16,18 +16,12 @@ namespace MazeCollector
         Dead
     }
 
-    /// <summary>
-    /// The one place that knows what state the game is in. Collectibles, the exit and the UI all talk through here.
-    /// Keeps the same public contract as the team work plan: Register, Collect, TryWin, CountChanged, Won.
-    /// </summary>
     [DefaultExecutionOrder(-200)]
     public sealed class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
-        /// <summary>Seed for the next scene load. Null means use the one in GameConfig.</summary>
         public static int? PendingSeed;
-        /// <summary>When true, the next scene load skips the title screen.</summary>
         public static bool AutoBegin;
 
         [Tooltip("Seconds the camera takes to dive from the title view into the maze.")]
@@ -125,19 +119,14 @@ namespace MazeCollector
             if (State == GameState.Playing) Elapsed += Time.deltaTime;
         }
 
-        // ---- Contract used by collectibles and the exit -------------------------------------------------
-
         public void Register() => _progress.Register();
         public void Collect() => _progress.Collect();
         public bool TryWin() => _progress.TryWin();
 
-        /// <summary>The enemy caught the player. Ends the run until they retry.</summary>
         public void Die()
         {
             if (State == GameState.Playing) SetState(GameState.Dead);
         }
-
-        // ---- Flow -----------------------------------------------------------------------------------------
 
         public void BeginRun()
         {
@@ -172,10 +161,8 @@ namespace MazeCollector
             SetState(GameState.Playing);
         }
 
-        /// <summary>Same maze again.</summary>
         public void Restart() => Reload(Seed);
 
-        /// <summary>A fresh random maze.</summary>
         public void NewMaze() => Reload(new System.Random().Next(1, int.MaxValue));
 
         void Reload(int seed)

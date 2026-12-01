@@ -4,10 +4,6 @@ using UnityEngine.InputSystem;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Smooth first-person movement on a CharacterController. Movement eases in and out, the eye bobs very gently,
-    /// and sprinting widens the field of view. The CameraRig reads the eye pose from here.
-    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class FirstPersonController : MonoBehaviour
     {
@@ -44,15 +40,12 @@ namespace MazeCollector
         float _regenWait;
         bool _exhausted;
 
-        /// <summary>When false the player stands still and ignores input.</summary>
         public bool ControlEnabled { get; set; }
 
         public float SprintBlend => _sprintBlend;
 
-        /// <summary>1 when fresh, 0 when spent. Sprinting drains it; it refills while you walk or stand.</summary>
         public float Stamina { get; private set; } = 1f;
 
-        /// <summary>True from running out until stamina recovers a little, so sprint cannot be tapped on and off.</summary>
         public bool Exhausted => _exhausted;
 
         public float HorizontalSpeed => new Vector3(_velocity.x, 0f, _velocity.z).magnitude;
@@ -116,7 +109,6 @@ namespace MazeCollector
             _sprint?.Dispose();
         }
 
-        /// <summary>Places the player instantly and faces the given world yaw (degrees).</summary>
         public void Teleport(Vector3 position, float yawDegrees, float pitchDegrees = 0f)
         {
             if (_cc == null) _cc = GetComponent<CharacterController>();
@@ -168,7 +160,6 @@ namespace MazeCollector
                 if (_regenWait <= 0f) Stamina = Mathf.Min(1f, Stamina + regenPerSecond * dt);
                 if (_exhausted && Stamina >= exhaustedUntil) _exhausted = false;
             }
-
 
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Drives the single camera. It slowly orbits above the maze on the title and win screens, and glides
-    /// down into the player's eyes when a run begins. All transitions are eased blends between two poses.
-    /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraRig : MonoBehaviour
     {
@@ -36,7 +32,6 @@ namespace MazeCollector
 
         public Mode CurrentMode => _mode;
 
-        /// <summary>A short, decaying shake. 1 is a firm jolt.</summary>
         public void Kick(float strength) => _shake = Mathf.Max(_shake, strength);
 
         void Awake()
@@ -66,7 +61,6 @@ namespace MazeCollector
             _blend = 0f;
         }
 
-        /// <summary>Jumps straight to the current target pose without blending. Used on startup and in tests.</summary>
         public void SnapToTarget()
         {
             if (_cam == null) _cam = GetComponent<Camera>();
@@ -104,7 +98,7 @@ namespace MazeCollector
             {
                 _blend = Mathf.Min(1f, _blend + Time.unscaledDeltaTime / _blendDuration);
                 float e = _blend * _blend * (3f - 2f * _blend);
-                e = e * e * (3f - 2f * e) * 0.5f + e * 0.5f; // a touch more ease at both ends
+                e = e * e * (3f - 2f * e) * 0.5f + e * 0.5f;
                 pos = Vector3.Lerp(_fromPos, pos, e);
                 rot = Quaternion.Slerp(_fromRot, rot, e);
                 fov = Mathf.Lerp(_fromFov, fov, e);

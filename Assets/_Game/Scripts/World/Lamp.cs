@@ -2,13 +2,11 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>A small standing lantern with a gently flickering warm light.</summary>
     public sealed class Lamp : MonoBehaviour
     {
         [SerializeField] Material postMaterial;
         [SerializeField] Material lanternMaterial;
         [SerializeField] Material glowMaterial;
-        /// <summary>Set right after instantiating, before the first frame. Each maze zone has its own lamp colour.</summary>
         public Color color = new Color(1f, 0.66f, 0.34f);
 
         const float Height = 1.15f;

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// A floating light. It registers with GameManager when it appears and calls Collect() when the player
-    /// touches it. Its look (orb, halo, sparkles, light) is assembled here from the materials on the prefab.
-    /// </summary>
     [RequireComponent(typeof(SphereCollider), typeof(Rigidbody))]
     public sealed class Collectible : MonoBehaviour
     {
@@ -54,7 +50,6 @@ namespace MazeCollector
             ParticleFactory.Halo(_haloRoot, glowMaterial, new Color(color.r, color.g, color.b, 0.55f), 1.7f, Vector3.zero);
             ParticleFactory.Sparkles(_haloRoot, glowMaterial, new Color(1f, 0.9f, 0.65f, 0.9f), 0.35f, 9f, Vector3.zero);
 
-            // A soft golden shaft rising above the walls, so the lights can be seen from across the maze.
             if (beamMaterial != null)
             {
                 _beamBlock = new MaterialPropertyBlock();

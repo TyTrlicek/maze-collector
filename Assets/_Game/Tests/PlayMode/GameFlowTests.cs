@@ -6,10 +6,6 @@ using UnityEngine.TestTools;
 
 namespace MazeCollector.Tests
 {
-    /// <summary>
-    /// Plays the real Main scene: starts a run, walks the player onto every collectible through the actual trigger
-    /// colliders, then onto the exit, and checks the game is won.
-    /// </summary>
     public class GameFlowTests
     {
         IEnumerator LoadMain()
@@ -21,11 +17,9 @@ namespace MazeCollector.Tests
             yield return null;
             yield return null;
 
-            // Most tests are about collecting and winning, so keep the enemy still unless a test wakes it.
             foreach (var e in Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None)) e.Frozen = true;
         }
 
-        /// <summary>Finds two cells in the same straight, open corridor, a given number of cells apart.</summary>
         static bool FindCorridor(MazeLayout layout, int length, out int a, out int b)
         {
             var g = layout.Grid;
@@ -76,7 +70,6 @@ namespace MazeCollector.Tests
             yield return new WaitForSeconds(0.4f);
             Assert.AreEqual(GameState.Playing, gm.State);
 
-            // Entering the exit too early must not win.
             var exit = Object.FindFirstObjectByType<ExitPortal>();
             player.Teleport(exit.transform.position + Vector3.up * 0.05f, 0f);
             yield return new WaitForFixedUpdate();
@@ -117,7 +110,6 @@ namespace MazeCollector.Tests
             gm.BeginRun();
             yield return new WaitForSeconds(0.4f);
 
-            // Stand in the spawn cell and push hard toward the nearest outer boundary for a moment.
             var start = player.transform.position;
             var cc = player.GetComponent<CharacterController>();
             for (int i = 0; i < 60; i++)
@@ -183,7 +175,6 @@ namespace MazeCollector.Tests
             gm.BeginRun();
             yield return new WaitForSeconds(0.4f);
 
-            // Player at spawn, enemy at its far start cell: no line of sight and far outside hearing range.
             enemy.Frozen = false;
             enemy.Wake();
             yield return new WaitForSeconds(0.5f);
@@ -218,7 +209,6 @@ namespace MazeCollector.Tests
             Assert.IsFalse(player.ControlEnabled, "The player must not be able to move after dying.");
             Assert.IsFalse(gm.HasWon);
 
-            // Collecting or entering the exit after death must not count.
             var exit = Object.FindFirstObjectByType<ExitPortal>();
             player.Teleport(exit.transform.position + Vector3.up * 0.05f, 0f);
             yield return new WaitForFixedUpdate();
@@ -251,7 +241,6 @@ namespace MazeCollector.Tests
             yield return new WaitForSeconds(shield.duration);
             Assert.IsFalse(shield.IsActive);
 
-            // With the shield down, an enemy that reaches the player kills them.
             enemy.TeleportTo(player.transform.position);
             yield return new WaitForSeconds(0.4f);
             Assert.AreEqual(GameState.Dead, gm.State, "Once the shield drops, contact with the enemy kills.");

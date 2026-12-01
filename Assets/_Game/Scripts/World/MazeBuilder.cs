@@ -3,12 +3,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>
-    /// Turns a MazeLayout into geometry. Walls are built as shared segments between corner pillars, and every wall
-    /// face is placed in the mesh of the zone it faces, so a wall between two zones shows one style on each side.
-    /// Each zone has two wall materials: a plain one and a decorated accent that appears on some faces.
-    /// Also creates the named marker objects (SpawnPoint, CollectibleSpot, ExitSpot) from the team contract.
-    /// </summary>
     public sealed class MazeBuilder : MonoBehaviour
     {
         [Tooltip("Two materials per zone: index zone * 2 is plain, zone * 2 + 1 is the decorated accent.")]
@@ -63,7 +57,6 @@ namespace MazeCollector
             ExitSpot = null;
         }
 
-        /// <summary>A stable pseudo-random number in [0, 1) from a few integers.</summary>
         static float Hash01(int a, int b, int c, int seed)
         {
             unchecked
@@ -93,7 +86,6 @@ namespace MazeCollector
             int ZoneOf(int x, int y) => layout.Zones[grid.Index(x, y)];
             bool In(int x, int y) => grid.InBounds(x, y);
 
-            // Which wall segments exist. hWall[x, j]: segment along X at y = j. vWall[i, y]: segment along Z at x = i.
             var hWall = new bool[W, H + 1];
             var vWall = new bool[W + 1, H];
             for (int x = 0; x < W; x++)
@@ -118,13 +110,12 @@ namespace MazeCollector
                 builders[zone * 2 + (accent ? 1 : 0)].AddFace(face, centre, size, offset, accent);
             }
 
-            // Segments along X.
             for (int x = 0; x < W; x++)
             for (int j = 0; j <= H; j++)
             {
                 if (!hWall[x, j]) continue;
                 var centre = new Vector3((x + 0.5f) * cs, 0f, j * cs);
-                // Visible segments stop at the corner pillars' faces, so no two faces ever share a plane and flicker.
+                // Stop at the pillar faces: faces sharing a plane would flicker.
                 var size = new Vector3(cs - t, h, t);
                 int below = In(x, j - 1) ? ZoneOf(x, j - 1) : ZoneOf(x, j);
                 int above = In(x, j) ? ZoneOf(x, j) : ZoneOf(x, j - 1);
@@ -135,7 +126,6 @@ namespace MazeCollector
                 AddCollider(centre, new Vector3(cs + t, h, t));
             }
 
-            // Segments along Z.
             for (int i = 0; i <= W; i++)
             for (int y = 0; y < H; y++)
             {
@@ -151,7 +141,6 @@ namespace MazeCollector
                 AddCollider(centre, new Vector3(t, h, cs + t));
             }
 
-            // Corner pillars close every joint, so segments never overlap and never flicker.
             for (int i = 0; i <= W; i++)
             for (int j = 0; j <= H; j++)
             {
@@ -200,7 +189,6 @@ namespace MazeCollector
             var floor = new GameObject("Floor").transform;
             floor.SetParent(root, false);
 
-            // One mesh per zone, one quad per cell, so each zone can have its own floor.
             for (int z = 0; z < layout.ZoneCount; z++)
             {
                 var verts = new List<Vector3>();
@@ -240,7 +228,6 @@ namespace MazeCollector
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
-            // The ground beyond the maze, slightly lower so it never fights with the zone floors.
             float m = floorMargin;
             float x0 = -m, x1 = w + m, z0 = -m, z1 = d + m;
             var outer = new Mesh { name = "FloorOuter" };

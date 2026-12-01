@@ -1,4 +1,3 @@
-// A calm night sky: vertical gradient, soft moon with halo, and a field of twinkling stars.
 Shader "MazeCollector/SkyGradient"
 {
     Properties
@@ -71,7 +70,6 @@ Shader "MazeCollector/SkyGradient"
                 half3 col = lerp(_Horizon.rgb, _Zenith.rgb, pow(saturate(h), 0.5));
                 col = lerp(col, _Ground.rgb, smoothstep(0.0, -0.25, h));
 
-                // Stars: a hashed 3D grid on the sphere, each cell holds at most one star.
                 float3 p = d * 140.0;
                 float3 id = floor(p);
                 float3 f = frac(p) - 0.5;
@@ -80,7 +78,6 @@ Shader "MazeCollector/SkyGradient"
                 float twinkle = 0.65 + 0.35 * sin(_Time.y * (1.5 + r * 6.0) + r * 40.0);
                 col += star * twinkle * _StarIntensity * smoothstep(0.02, 0.45, h);
 
-                // Moon disc plus a wide soft halo.
                 float m = dot(d, normalize(_MoonDir.xyz));
                 float disc = smoothstep(0.99905, 0.9993, m);
                 float halo = pow(saturate(m), 220.0) * 0.55 + pow(saturate(m), 24.0) * 0.12;

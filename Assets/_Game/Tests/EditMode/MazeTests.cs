@@ -132,7 +132,6 @@ namespace MazeCollector.Tests
         public void CollectiblesAreSpreadOut()
         {
             var layout = MazeLayout.Create(12, 12, Seed, 0.12f, 8, 10);
-            // No two orbs should be neighbours.
             foreach (int a in layout.Collectibles)
             {
                 var d = MazeGenerator.Distances(layout.Grid, a);
@@ -234,7 +233,7 @@ namespace MazeCollector.Tests
             var grid = new MazeGrid(5, 1);
             grid.Carve(0, 0, Wall.East);
             grid.Carve(1, 0, Wall.East);
-            grid.Carve(3, 0, Wall.East); // wall left standing between x = 2 and x = 3
+            grid.Carve(3, 0, Wall.East);
             Assert.IsFalse(MazeSight.CanSee(grid, grid.Index(0, 0), grid.Index(4, 0), 8));
         }
 

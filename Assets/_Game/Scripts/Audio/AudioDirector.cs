@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace MazeCollector
 {
-    /// <summary>Plays the ambient pad and reacts to game events with the procedural sound effects.</summary>
     [DefaultExecutionOrder(-150)]
     public sealed class AudioDirector : MonoBehaviour
     {

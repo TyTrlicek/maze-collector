@@ -14,10 +14,6 @@ namespace MazeCollector
         All = 15
     }
 
-    /// <summary>
-    /// A rectangular grid of cells. Cell (x, y) has x growing east and y growing north.
-    /// Each cell stores which of its four walls are still standing.
-    /// </summary>
     public sealed class MazeGrid
     {
         public static readonly Wall[] Directions = { Wall.North, Wall.East, Wall.South, Wall.West };
@@ -68,7 +64,6 @@ namespace MazeCollector
             }
         }
 
-        /// <summary>Removes the wall between a cell and its neighbour. The outer boundary can never be carved.</summary>
         public void Carve(int x, int y, Wall dir)
         {
             Delta(dir, out int dx, out int dy);
@@ -92,7 +87,6 @@ namespace MazeCollector
             foreach (var d in Directions) if (!HasWall(x, y, d)) yield return d;
         }
 
-        /// <summary>Number of open edges between neighbouring cells.</summary>
         public int PassageCount()
         {
             int n = 0;

@@ -17,7 +17,6 @@ namespace MazeCollector.Tests
         {
             var clip = ProceduralAudio.AmbientPad();
             var d = Samples(clip);
-            // The step from the last sample back to the first must be no bigger than a normal step inside the clip.
             float seam = Mathf.Abs(d[0] - d[d.Length - 1]);
             float typical = 0f;
             for (int i = 1000; i < 2000; i++) typical = Mathf.Max(typical, Mathf.Abs(d[i] - d[i - 1]));

@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace MazeCollector
 {
-    /// <summary>Small helpers for building the interface in code: soft sprites, fonts, text, buttons and sliders.</summary>
     public static class UiKit
     {
         public static readonly Color Ink = new Color(0.96f, 0.95f, 1f, 1f);
@@ -43,8 +42,6 @@ namespace MazeCollector
             return f;
         }
 
-        // ---- Sprites ------------------------------------------------------------------------------------------
-
         static Sprite MakeSprite(int size, System.Func<float, float, float> alphaAt, Vector4 border)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -67,7 +64,6 @@ namespace MazeCollector
             return s;
         }
 
-        /// <summary>A pill-shaped, nine-sliceable rounded rectangle.</summary>
         public static Sprite Rounded
         {
             get
@@ -104,7 +100,6 @@ namespace MazeCollector
             }
         }
 
-        /// <summary>A radial falloff, for glows.</summary>
         public static Sprite SoftCircle
         {
             get
@@ -122,7 +117,6 @@ namespace MazeCollector
             }
         }
 
-        /// <summary>Opaque at the bottom, clear at the top.</summary>
         public static Sprite Gradient
         {
             get
@@ -139,8 +133,6 @@ namespace MazeCollector
                 return _gradient;
             }
         }
-
-        // ---- Layout helpers -------------------------------------------------------------------------------------
 
         public static RectTransform Node(string name, Transform parent)
         {
@@ -193,7 +185,6 @@ namespace MazeCollector
             return t;
         }
 
-        /// <summary>A soft dark drop shadow so light text stays readable over a bright 3D backdrop.</summary>
         public static void SoftShadow(Text text)
         {
             var s = text.gameObject.AddComponent<Shadow>();
@@ -201,7 +192,6 @@ namespace MazeCollector
             s.effectDistance = new Vector2(0f, -3f);
         }
 
-        /// <summary>Wide, airy letter spacing for headings (the legacy Text component has no tracking setting).</summary>
         public static string Spaced(string s)
         {
             var sb = new System.Text.StringBuilder();
@@ -217,8 +207,6 @@ namespace MazeCollector
             }
             return sb.ToString();
         }
-
-        // ---- Controls -----------------------------------------------------------------------------------------
 
         public static Button SoftButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick, bool primary = false, float width = 320f, float height = 62f)
         {
@@ -293,7 +281,7 @@ namespace MazeCollector
             handle.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             handle.rectTransform.anchorMax = new Vector2(0f, 0.5f);
             handle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            // Slider stretches the handle vertically, so the height here is relative to the 28 px row.
+            // Slider stretches the handle vertically, so this height is relative to the 28 px row.
             handle.rectTransform.sizeDelta = new Vector2(22f, -6f);
 
             var slider = root.gameObject.AddComponent<Slider>();
@@ -309,7 +297,6 @@ namespace MazeCollector
         }
     }
 
-    /// <summary>Gently grows a control while it is hovered or selected.</summary>
     public sealed class HoverScale : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
     {
         float _target = 1f;
