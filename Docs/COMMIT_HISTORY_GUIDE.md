@@ -1,11 +1,23 @@
-# Commit History Reconstruction Guide
+# Commit Guide
 
-Purpose: rebuild the git history for the new/separate repo so each commit is
-authored by the teammate who actually did that work, grouped into **Phase 1**,
-**Phase 2**, and **Final**, matching the roles in the Proposal and Progress
-reports.
+Phases 1 and 2 are already done and go in as one baseline commit. Everything
+after the Progress Report (Nov 9) is split into three blocks of logically
+related work. The code is the exact current code, unedited; only the commit
+order differs.
 
-## Roles (from Deliverable 1 & 2)
+## Rules
+
+- Every commit inside a block can be done in parallel with all the others, in
+  any order.
+- The only prerequisite is that the previous block is fully committed and
+  pushed before the next block starts.
+- No two commits touch the same file. Pull before you push.
+- Intermediate commits may not compile on their own. Only the final state has
+  to.
+
+Each person commits from their own git identity (`git config user.name`).
+
+## Roles (from the Proposal and Progress Report)
 
 | Person | Role |
 | --- | --- |
@@ -15,75 +27,71 @@ reports.
 | Vishva | Exit, win condition, UI, win screen |
 | Ty | Lighting, materials, textures, polish, testing |
 
-Dates below are spread across the proposal timeline (proposal submitted
-Oct 7, 2026; progress report Nov 9, 2026 near end of Week 5) so the history
-doesn't look like it landed in one sitting. Adjust freely.
+## Baseline: Phases 1 and 2 (already done)
 
-## Phase 1 — Weeks 1–3: setup, maze environment, player movement
+| ID | Author | Message | Files |
+| - | - | - | - |
+| B | Ty | `Add phase 1 and 2: maze, player, collectibles, exit and win logic` | `.gitignore`, `Assets/InputSystem_Actions.inputactions*`, `Assets/Settings/**`, `Assets/Settings.meta`, `Packages/**`, `ProjectSettings/**`, `Assets/_Game/Scripts/MazeCollector.Runtime.asmdef*`, `Scripts/Core/GameConfig.cs*`, `Core/GameManager.cs*`, `Core/GameSettings.cs*`, `Core/GameProgress.cs*`, `Scripts/Maze/**`, `World/MazeBuilder.cs*`, `World/ProceduralMesh.cs*`, `Player/FirstPersonController.cs*`, `Player/CameraRig.cs*`, `Collectibles/**`, `Exit/**`, and the folder `.meta` files for `Assets/_Game`, `Scripts`, `Core`, `Maze`, `World`, `Player`, `Collectibles`, `Exit` |
 
-| # | Date | Author | Commit message | Files (relative to repo root) |
-| - | - | - | - | - |
-| 1 | 2026-10-07 | Jinesh | `Add Unity 6.3 URP project` | `.gitignore`, `Assets/InputSystem_Actions.inputactions*`, `Assets/Settings/**`, `Packages/**`, `ProjectSettings/**` |
-| 2 | 2026-10-12 | Merit | `Add maze generation and layout` | `Assets/_Game/Scripts/Core/GameConfig.cs*`, `Assets/_Game/Scripts/Maze/**`, `Assets/_Game/Scripts/MazeCollector.Runtime.asmdef*`, `Assets/_Game.meta`, `Assets/_Game/Scripts.meta`, `Assets/_Game/Scripts/Core.meta`, `Assets/_Game/Scripts/Maze.meta` |
-| 3 | 2026-10-18 | Merit | `Add maze mesh builder with zones` |
-| 4 | 2026-10-21 | Merit | `Add procedural mesh utility` | `Assets/_Game/Scripts/World/ProceduralMesh.cs*`, `Assets/_Game/Scripts/World.meta` |
-| 5 | 2026-10-25 | Jinesh | `Add first-person controller and camera rig` | `Assets/_Game/Scripts/Player/CameraRig.cs*`, `Assets/_Game/Scripts/Player/FirstPersonController.cs*`, `Assets/_Game/Scripts/Player.meta` |
+Paths below are under `Assets/_Game/` unless noted.
 
-## Phase 2 — Weeks 4–7: collectibles, counter, exit, win condition, UI
+## Block 1: visual and audio building blocks
 
-| # | Date | Author | Commit message | Files |
-| - | - | - | - | - |
-| 6 | 2026-10-29 | Vishva | `Add game state, win logic and settings` | `Assets/_Game/Scripts/Core/GameManager.cs*`, `Assets/_Game/Scripts/Core/GameSettings.cs*` |
-| 7 | 2026-11-01 | Subom | `Add collection progress tracking` |
-| 8 | 2026-11-04 | Subom | `Add collectible pickups` | `Assets/_Game/Scripts/Collectibles/**`, `Assets/_Game/Scripts/Collectibles.meta` |
-| 9 | 2026-11-07 | Vishva | `Add exit portal and win trigger` | `Assets/_Game/Scripts/Exit/**`, `Assets/_Game/Scripts/Exit.meta` |
-| 10 | 2026-11-13 | Vishva | `Add interface screens` | `Assets/_Game/Scripts/UI/**`, `Assets/_Game/Scripts/UI.meta` |
+Standalone pieces with no dependencies on each other (all Ty's).
 
-Note: the Progress report (Nov 9) lists UI as "not started, scheduled for
-Weeks 6–7" — the Nov 13 date keeps that consistent even though it's grouped
-with Phase 2 content here.
+| ID | Author | Message | Files |
+| - | - | - | - |
+| 1a | Ty | `Add glow, sky and force field shaders` | `Shaders/**`, `Shaders.meta` |
+| 1b | Ty | `Add procedural texture generation` | `Editor/TextureFactory.cs*`, `Editor/MazeCollector.Editor.asmdef*`, `Editor.meta` |
+| 1c | Ty | `Add particle effects` | `Scripts/FX/**`, `Scripts/FX.meta` |
+| 1d | Ty | `Add procedural audio synthesis` | `Scripts/Audio/ProceduralAudio.cs*`, `Scripts/Audio.meta` |
 
-## Final — Weeks 6–9 + stretch goal: lighting/polish, enemy, shield
+## Block 2: gameplay and interface
 
-| # | Date | Author | Commit message | Files |
-| - | - | - | - | - |
-| 11 | 2026-11-15 | Ty | `Add glow, sky and force field shaders` | `Assets/_Game/Shaders/**`, `Assets/_Game/Shaders.meta` |
-| 12 | 2026-11-17 | Ty | `Add procedural texture generation` | `Assets/_Game/Editor/TextureFactory.cs*`, `Assets/_Game/Editor/MazeCollector.Editor.asmdef*`, `Assets/_Game/Editor.meta` |
-| 13 | 2026-11-18 | Ty | `Add particle effects` | `Assets/_Game/Scripts/FX/**`, `Assets/_Game/Scripts/FX.meta` |
-| 14 | 2026-11-19 | Ty | `Add lamp light sources` |
-| 15 | 2026-11-21 | Jinesh | `Add hooded enemy AI` | `Assets/_Game/Scripts/World/Enemy.cs*`, `Assets/_Game/Scripts/World/GameDirector.cs*` |
-| 16 | 2026-11-23 | Jinesh | `Add shield ability` | `Assets/_Game/Scripts/Player/PlayerShield.cs*`, `Assets/_Game/Scripts/Core/AbilityTimer.cs*` |
-| 17 | 2026-11-25 | Ty | `Add procedural audio` | `Assets/_Game/Scripts/Audio/**`, `Assets/_Game/Scripts/Audio.meta` |
-| 18 | 2026-11-26 | Ty | `Add editor bootstrap for generated assets` |
-| 19 | 2026-11-28 | Jinesh | `Integrate generated prefabs, materials, textures and scene` | `Assets/_Game/Materials/**`, `Assets/_Game/Prefabs/**`, `Assets/_Game/Scenes/**`, `Assets/_Game/Settings/**`, `Assets/_Game/Textures/**`, `Assets/_Game/Materials.meta`, `Assets/_Game/Prefabs.meta`, `Assets/_Game/Scenes.meta`, `Assets/_Game/Settings.meta`, `Assets/_Game/Textures.meta` |
-| 20 | 2026-11-29 | Ty | `Add unit and play mode tests` | `Assets/_Game/Tests/**`, `Assets/_Game/Tests.meta` |
-| 21 | 2026-11-30 | Ty | `Add README and screenshots` | `README.md`, `Docs/screenshots/**` |
+The final-phase features: enemy and shield, plus the lighting, audio and UI
+that use them.
 
-Commit 19 is attributed to Jinesh because it's the "combine everyone's work
-into the main scene" step both reports describe as his job — the materials,
-prefabs and textures it bundles were generated by Ty's editor tooling, but
-wiring them into `Main.unity` is the integration step.
+| ID | Author | Message | Files |
+| - | - | - | - |
+| 2a | Merit | `Add lamp fixtures` | `Scripts/World/Lamp.cs*` |
+| 2b | Jinesh | `Add hooded enemy AI` | `Scripts/World/Enemy.cs*` |
+| 2c | Subom | `Add ability timer` | `Scripts/Core/AbilityTimer.cs*` |
+| 2d | Subom | `Add shield ability` | `Scripts/Player/PlayerShield.cs*` |
+| 2e | Ty | `Add audio director` | `Scripts/Audio/AudioDirector.cs*` |
+| 2f | Vishva | `Add interface screens` | `Scripts/UI/**`, `Scripts/UI.meta` |
+| 2g | Jinesh | `Add game director` | `Scripts/World/GameDirector.cs*` |
 
-## How to apply this in the new repo
+## Block 3: build, test and document
 
-For each row, from a clean working tree with every file already on disk:
+| ID | Author | Message | Files |
+| - | - | - | - |
+| 3a | Ty | `Add editor bootstrap for generated assets` | `Editor/ProjectBootstrap.cs*` |
+| 3b | Jinesh | `Add generated prefabs, materials, textures and scene` | `Materials/**`, `Prefabs/**`, `Scenes/**`, `Settings/**`, `Textures/**`, and their folder `.meta` files |
+| 3c | Merit | `Add edit mode tests` | `Tests/EditMode/**`, `Tests/EditMode.meta`, `Tests.meta` |
+| 3d | Subom | `Add play mode game flow tests` | `Tests/PlayMode/GameFlowTests.cs*`, `Tests/PlayMode/MazeCollector.Tests.PlayMode.asmdef*`, `Tests/PlayMode.meta` |
+| 3e | Ty | `Add visual capture tests` | `Tests/PlayMode/VisualCaptureTests.cs*` |
+| 3f | Ty | `Add README and screenshots` | `README.md`, `Docs/screenshots/**` (repo root) |
 
-```bash
-git add -- <files for that row>
-GIT_AUTHOR_NAME="<name>" GIT_AUTHOR_EMAIL="" GIT_AUTHOR_DATE="<date>T12:00:00" \
-GIT_COMMITTER_NAME="<name>" GIT_COMMITTER_EMAIL="" GIT_COMMITTER_DATE="<date>T12:00:00" \
-git commit -m "<message>"
-```
+## Who commits what
 
-Authors are names only (empty email is valid in git). Example for row 1:
+| Person | Commits |
+| --- | --- |
+| Ty | B, 1a, 1b, 1c, 1d, 2e, 3a, 3e, 3f |
+| Jinesh | 2b, 2g, 3b |
+| Merit | 2a, 3c |
+| Subom | 2c, 2d, 3d |
+| Vishva | 2f |
 
-```bash
-git add -- .gitignore Assets/InputSystem_Actions.inputactions Assets/InputSystem_Actions.inputactions.meta Assets/Settings
-GIT_AUTHOR_NAME="Jinesh Patel" GIT_AUTHOR_EMAIL="" GIT_AUTHOR_DATE="2026-10-07T12:00:00" \
-GIT_COMMITTER_NAME="Jinesh Patel" GIT_COMMITTER_EMAIL="" GIT_COMMITTER_DATE="2026-10-07T12:00:00" \
-git commit -m "Add Unity 6.3 URP project"
-```
+Judgment calls you may want to swap: Lamp (Merit, as level dressing), shield
+and ability timer (Subom, as ability logic like the counter), and the edit mode
+tests (Merit; they also contain the ability timer and audio tests).
 
-Repeat in order for rows 2–21. Every `.meta` file must be committed in the
-same step as the asset it belongs to, or Unity will regenerate it with a new
-GUID and break references.
+## Notes
+
+- Stage only the listed paths (`git add -- <paths>`), never `git add .`, or
+  later commits will pick up files early.
+- Every `.meta` file goes in the same commit as its asset, or Unity regenerates
+  it with a new GUID and breaks references. A folder's own `.meta` sits next to
+  the folder, not inside it, so `Assets/Settings/**` does not match
+  `Assets/Settings.meta` and `Tests/EditMode/**` does not match
+  `Tests/EditMode.meta`. Stage those explicitly.
