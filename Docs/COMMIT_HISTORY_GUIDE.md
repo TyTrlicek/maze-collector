@@ -1,21 +1,25 @@
 # Commit Guide
 
-Phases 1 and 2 are already done and go in as one baseline commit. Everything
-after the Progress Report (Nov 9) is split into three blocks of logically
-related work. The code is the exact current code, unedited; only the commit
-order differs.
+Ty commits Phases 1 and 2 as one baseline commit, which is the initial commit
+of the new repo. After that, each of the other four people commits all of
+their files in a single commit. Ty finishes with the README and screenshots.
+The code is the exact current code, unedited; only who commits it and in what
+order differ.
+
+## Order
+
+1. **Ty**: baseline (B), 86 files. This must be first.
+2. **Jinesh, Merit, Subom, Vishva**: one commit each, all their files at once.
+   These four are independent, so they can go in any order or in parallel.
+   Pull before you push.
+3. **Ty**: README and screenshots (D), 24 files. Go last.
 
 ## Rules
 
-- Every commit inside a block can be done in parallel with all the others, in
-  any order.
-- The only prerequisite is that the previous block is fully committed and
-  pushed before the next block starts.
-- No two commits touch the same file. Pull before you push.
-- Intermediate commits may not compile on their own. Only the final state has
-  to.
-
-Each person commits from their own git identity (`git config user.name`).
+- No file appears in two commits.
+- Intermediate states will not compile (the baseline already calls code from
+  the later commits). Only the final state has to.
+- Each person commits from their own git identity (`git config user.name`).
 
 ## Roles (from the Proposal and Progress Report)
 
@@ -27,71 +31,99 @@ Each person commits from their own git identity (`git config user.name`).
 | Vishva | Exit, win condition, UI, win screen |
 | Ty | Lighting, materials, textures, polish, testing |
 
-## Baseline: Phases 1 and 2 (already done)
+Paths below are under `Assets/_Game/` unless they start with `Assets/`,
+`Packages/`, `ProjectSettings/`, `Docs/` or are at the repo root. `*` after a
+file name means the file and its `.meta`.
 
-| ID | Author | Message | Files |
+## Commits
+
+| Order | Author | Message | Files |
 | - | - | - | - |
-| B | Ty | `Add phase 1 and 2: maze, player, collectibles, exit and win logic` | `.gitignore`, `Assets/InputSystem_Actions.inputactions*`, `Assets/Settings/**`, `Assets/Settings.meta`, `Packages/**`, `ProjectSettings/**`, `Assets/_Game/Scripts/MazeCollector.Runtime.asmdef*`, `Scripts/Core/GameConfig.cs*`, `Core/GameManager.cs*`, `Core/GameSettings.cs*`, `Core/GameProgress.cs*`, `Scripts/Maze/**`, `World/MazeBuilder.cs*`, `World/ProceduralMesh.cs*`, `Player/FirstPersonController.cs*`, `Player/CameraRig.cs*`, `Collectibles/**`, `Exit/**`, and the folder `.meta` files for `Assets/_Game`, `Scripts`, `Core`, `Maze`, `World`, `Player`, `Collectibles`, `Exit` |
+| 1 | Ty | `Add phase 1 and 2: maze, player, collectibles, exit and win logic` | 86 |
+| 2 | Jinesh | `Add enemy, game director, prefabs, scene and volume profiles` | 37 |
+| 2 | Merit | `Add shaders, texture generation, lamp, and maze materials` | 40 |
+| 2 | Subom | `Add particles, shield, ability timer and collectible assets` | 36 |
+| 2 | Vishva | `Add audio, interface screens, exit assets and wall materials` | 41 |
+| 3 | Ty | `Add README and screenshots` | 24 |
 
-Paths below are under `Assets/_Game/` unless noted.
+Total 264 files, each in exactly one commit. The tests are left out for now.
 
-## Block 1: visual and audio building blocks
+## Files per commit
 
-Standalone pieces with no dependencies on each other (all Ty's).
+### 1. Ty: baseline (86)
 
-| ID | Author | Message | Files |
-| - | - | - | - |
-| 1a | Ty | `Add glow, sky and force field shaders` | `Shaders/**`, `Shaders.meta` |
-| 1b | Ty | `Add procedural texture generation` | `Editor/TextureFactory.cs*`, `Editor/MazeCollector.Editor.asmdef*`, `Editor.meta` |
-| 1c | Ty | `Add particle effects` | `Scripts/FX/**`, `Scripts/FX.meta` |
-| 1d | Ty | `Add procedural audio synthesis` | `Scripts/Audio/ProceduralAudio.cs*`, `Scripts/Audio.meta` |
+`.gitignore`, `Assets/InputSystem_Actions.inputactions*`,
+`Assets/Settings.meta`, `Assets/Settings/**`, `Packages/**`,
+`ProjectSettings/**`, `Assets/_Game.meta`, `Scripts.meta`,
+`Scripts/MazeCollector.Runtime.asmdef*`, `Scripts/Core.meta`,
+`Scripts/Core/GameConfig.cs*`, `GameManager.cs*`, `GameSettings.cs*`,
+`GameProgress.cs*`, `Scripts/Maze/**`, `Scripts/Maze.meta`,
+`Scripts/World.meta`, `Scripts/World/MazeBuilder.cs*`, `ProceduralMesh.cs*`,
+`Scripts/Player.meta`, `Scripts/Player/FirstPersonController.cs*`,
+`CameraRig.cs*`, `Scripts/Collectibles/**`, `Scripts/Collectibles.meta`,
+`Scripts/Exit/**`, `Scripts/Exit.meta`
 
-## Block 2: gameplay and interface
+### 2a. Jinesh (37)
 
-The final-phase features: enemy and shield, plus the lighting, audio and UI
-that use them.
+| Area | Files | # |
+| --- | --- | - |
+| Enemy and director | `Scripts/World/Enemy.cs*`, `Scripts/World/GameDirector.cs*` | 4 |
+| Editor bootstrap | `Editor/ProjectBootstrap.cs*` | 2 |
+| Prefabs | `Prefabs.meta`, `Prefabs/**` | 11 |
+| Scene | `Scenes.meta`, `Scenes/**` | 3 |
+| Volume profiles | `Settings.meta`, `Settings/MainVolume.asset*`, `Settings/DangerVolume.asset*`, `Settings/WinVolume.asset*` | 7 |
+| Enemy and lamp materials | `Materials/Enemy*.mat*`, `Materials/Lantern.mat*`, `Materials/LampPost.mat*` | 10 |
 
-| ID | Author | Message | Files |
-| - | - | - | - |
-| 2a | Merit | `Add lamp fixtures` | `Scripts/World/Lamp.cs*` |
-| 2b | Jinesh | `Add hooded enemy AI` | `Scripts/World/Enemy.cs*` |
-| 2c | Subom | `Add ability timer` | `Scripts/Core/AbilityTimer.cs*` |
-| 2d | Subom | `Add shield ability` | `Scripts/Player/PlayerShield.cs*` |
-| 2e | Ty | `Add audio director` | `Scripts/Audio/AudioDirector.cs*` |
-| 2f | Vishva | `Add interface screens` | `Scripts/UI/**`, `Scripts/UI.meta` |
-| 2g | Jinesh | `Add game director` | `Scripts/World/GameDirector.cs*` |
+### 2b. Merit (40)
 
-## Block 3: build, test and document
+| Area | Files | # |
+| --- | --- | - |
+| Shaders | `Shaders.meta`, `Shaders/**` | 7 |
+| Texture generation | `Editor.meta`, `Editor/TextureFactory.cs*`, `Editor/MazeCollector.Editor.asmdef*` | 5 |
+| Lamp | `Scripts/World/Lamp.cs*` | 2 |
+| Floor, marble, moss and sky materials | `Materials/Floor_Zone*.mat*`, `Materials/Wall_Marble*.mat*`, `Materials/Wall_Moss*.mat*`, `Materials/Sky.mat*` | 18 |
+| Floor textures | `Textures/Floor_*` (png and meta) | 8 |
 
-| ID | Author | Message | Files |
-| - | - | - | - |
-| 3a | Ty | `Add editor bootstrap for generated assets` | `Editor/ProjectBootstrap.cs*` |
-| 3b | Jinesh | `Add generated prefabs, materials, textures and scene` | `Materials/**`, `Prefabs/**`, `Scenes/**`, `Settings/**`, `Textures/**`, and their folder `.meta` files |
-| 3c | Merit | `Add edit mode tests` | `Tests/EditMode/**`, `Tests/EditMode.meta`, `Tests.meta` |
-| 3d | Subom | `Add play mode game flow tests` | `Tests/PlayMode/GameFlowTests.cs*`, `Tests/PlayMode/MazeCollector.Tests.PlayMode.asmdef*`, `Tests/PlayMode.meta` |
-| 3e | Ty | `Add visual capture tests` | `Tests/PlayMode/VisualCaptureTests.cs*` |
-| 3f | Ty | `Add README and screenshots` | `README.md`, `Docs/screenshots/**` (repo root) |
+### 2c. Subom (36)
 
-## Who commits what
+| Area | Files | # |
+| --- | --- | - |
+| Particles | `Scripts/FX.meta`, `Scripts/FX/**` | 3 |
+| Ability timer | `Scripts/Core/AbilityTimer.cs*` | 2 |
+| Shield | `Scripts/Player/PlayerShield.cs*` | 2 |
+| Shield volume and game config | `Settings/ShieldVolume.asset*`, `Settings/GameConfig.asset*` | 4 |
+| Collectible, glow and force field assets | `Materials/Orb.mat*`, `Materials/Glow.mat*`, `Materials/ForceField.mat*`, `Textures/Glow.png*` | 8 |
+| Marble and moss wall textures | `Textures.meta`, `Textures/Wall_Marble*`, `Textures/Wall_Moss*` | 17 |
 
-| Person | Commits |
-| --- | --- |
-| Ty | B, 1a, 1b, 1c, 1d, 2e, 3a, 3e, 3f |
-| Jinesh | 2b, 2g, 3b |
-| Merit | 2a, 3c |
-| Subom | 2c, 2d, 3d |
-| Vishva | 2f |
+### 2d. Vishva (41)
 
-Judgment calls you may want to swap: Lamp (Merit, as level dressing), shield
-and ability timer (Subom, as ability logic like the counter), and the edit mode
-tests (Merit; they also contain the ability timer and audio tests).
+| Area | Files | # |
+| --- | --- | - |
+| Audio | `Scripts/Audio.meta`, `Scripts/Audio/ProceduralAudio.cs*`, `Scripts/Audio/AudioDirector.cs*` | 5 |
+| Interface | `Scripts/UI.meta`, `Scripts/UI/**` | 5 |
+| Exit assets | `Materials.meta`, `Materials/PortalRing.mat*`, `Materials/Beam.mat*`, `Textures/Beam.png*` | 7 |
+| Plaster and sandstone materials | `Materials/Wall_Plaster*.mat*`, `Materials/Wall_Sandstone*.mat*` | 8 |
+| Plaster and sandstone textures | `Textures/Wall_Plaster*`, `Textures/Wall_Sandstone*` | 16 |
+
+### 3. Ty: README and screenshots (24)
+
+`README.md`, `Docs/screenshots/**` (repo root)
+
+## Totals
+
+| Person | Commits | Files |
+| --- | --- | --- |
+| Ty | 2 | 110 |
+| Vishva | 1 | 41 |
+| Merit | 1 | 40 |
+| Jinesh | 1 | 37 |
+| Subom | 1 | 36 |
 
 ## Notes
 
-- Stage only the listed paths (`git add -- <paths>`), never `git add .`, or
-  later commits will pick up files early.
+- Stage only the listed paths (`git add -- <paths>`), never `git add .`.
 - Every `.meta` file goes in the same commit as its asset, or Unity regenerates
   it with a new GUID and breaks references. A folder's own `.meta` sits next to
   the folder, not inside it, so `Assets/Settings/**` does not match
-  `Assets/Settings.meta` and `Tests/EditMode/**` does not match
-  `Tests/EditMode.meta`. Stage those explicitly.
+  `Assets/Settings.meta`. Stage those explicitly.
+- `ProjectSettings/` files have no `.meta` files.
