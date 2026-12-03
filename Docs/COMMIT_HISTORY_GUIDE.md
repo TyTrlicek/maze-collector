@@ -39,11 +39,11 @@ file name means the file and its `.meta`.
 
 | Order | Author | Message | Files |
 | - | - | - | - |
-| 1 | Ty | `Add phase 1 and 2: maze, player, collectibles, exit and win logic` | 86 |
-| 2 | Jinesh | `Add enemy, game director, prefabs, scene and volume profiles` | 37 |
-| 2 | Merit | `Add shaders, texture generation, lamp, and maze materials` | 40 |
-| 2 | Subom | `Add particles, shield, ability timer and collectible assets` | 36 |
-| 2 | Vishva | `Add audio, interface screens, exit assets and wall materials` | 41 |
+| 1 | Ty | `Add phase 1 and 2` | 86 |
+| 2 | Jinesh | `Add enemy, scene and prefabs` | 37 |
+| 2 | Merit | `Add shaders, textures and lamp` | 40 |
+| 2 | Subom | `Add particles and shield` | 36 |
+| 2 | Vishva | `Add audio, UI and exit assets` | 41 |
 | 3 | Ty | `Add README and screenshots` | 24 |
 
 Total 264 files, each in exactly one commit. The tests are left out for now.
